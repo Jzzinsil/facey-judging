@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FACEY — AI 매력 분석</title>
+  <meta name="description" content="AI가 당신의 매력 포인트를 찾아드립니다. 얼굴 · 바디 긍정 분석 서비스" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
+</head>
+<body>
+
+  <!-- 상시 안내 배너: 유저 플로우 전 페이지 공통 -->
+  <div class="notice-banner" id="noticeBanner" role="alert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    <span>반드시 <strong>옷을 착용</strong>하고 사진을 찍어주세요. 노출 사진은 분석되지 않습니다.</span>
+  </div>
+
+  <main id="app">
+
+    <!-- ═══════════ 1. 랜딩 ═══════════ -->
+    <section class="screen active" id="screen-landing">
+      <header class="brand">
+        <h1 class="logo">FACEY</h1>
+        <p class="tagline">AI가 찾아주는 당신의 매력 포인트</p>
+      </header>
+
+      <div class="mode-cards">
+        <button class="mode-card" data-mode="face" aria-label="얼굴 평가 시작">
+          <div class="mode-card-glow"></div>
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M8 10h.01M16 10h.01"/><path d="M9 15c.9.8 1.9 1.2 3 1.2s2.1-.4 3-1.2"/>
+          </svg>
+          <h2>얼평</h2>
+          <p>얼굴의 매력 포인트를<br>정밀하게 분석해요</p>
+          <span class="mode-cta">시작하기 →</span>
+        </button>
+
+        <button class="mode-card" data-mode="body" aria-label="바디 평가 시작">
+          <div class="mode-card-glow body"></div>
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.5"/><path d="M12 7.5v6"/><path d="M8 10.5c2.5 1.2 5.5 1.2 8 0"/><path d="M12 13.5 9.5 20M12 13.5l2.5 6.5"/>
+          </svg>
+          <h2>몸평</h2>
+          <p>전체 비율과 바디 라인의<br>강점을 찾아드려요</p>
+          <span class="mode-cta">시작하기 →</span>
+        </button>
+      </div>
+
+      <p class="landing-foot">촬영된 사진은 분석에만 사용되며 저장되지 않습니다.</p>
+    </section>
+
+    <!-- ═══════════ 2. 정보 입력 ═══════════ -->
+    <section class="screen" id="screen-info">
+      <button class="back-btn" data-back="screen-landing" aria-label="뒤로 가기">←</button>
+      <h2 class="screen-title" id="infoTitle">기본 정보 입력</h2>
+      <p class="screen-sub">정확한 분석을 위해 알려주세요</p>
+
+      <form id="infoForm" novalidate>
+        <div class="field">
+          <label>성별 <em>*</em></label>
+          <div class="segmented" role="radiogroup" aria-label="성별 선택">
+            <button type="button" class="seg-btn" data-gender="female">여성</button>
+            <button type="button" class="seg-btn" data-gender="male">남성</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ageInput">나이 <em>*</em></label>
+          <input type="number" id="ageInput" inputmode="numeric" min="10" max="100" placeholder="예) 25" required />
+        </div>
+
+        <div class="field-optional-head">
+          <span>선택 입력</span>
+          <small>상세한 평가를 원하시면 입력해주세요</small>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="heightInput">키 (cm)</label>
+            <input type="number" id="heightInput" inputmode="decimal" min="100" max="250" placeholder="예) 165" />
+          </div>
+          <div class="field">
+            <label for="weightInput">몸무게 (kg)</label>
+            <input type="number" id="weightInput" inputmode="decimal" min="20" max="250" placeholder="예) 55" />
+          </div>
+        </div>
+
+        <p class="form-error" id="formError" hidden>성별과 나이를 입력해주세요.</p>
+        <button type="submit" class="primary-btn" id="startBtn">시작하기</button>
+      </form>
+    </section>
+
+    <!-- ═══════════ 3. 카메라 ═══════════ -->
+    <section class="screen" id="screen-camera">
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <canvas id="trackCanvas"></canvas>
+
+        <!-- 스캐닝 바 -->
+        <div class="scan-bar" id="scanBar"></div>
+
+        <!-- 가이드 프레임 -->
+        <div class="guide-frame" id="guideFrame">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+        </div>
+
+        <!-- 상단 포즈 안내 -->
+        <div class="camera-top">
+          <button class="back-btn on-camera" data-back="screen-info" aria-label="뒤로 가기">←</button>
+          <div class="pose-indicator" id="poseIndicator">카메라를 준비하고 있어요…</div>
+        </div>
+
+        <!-- 카운트다운 -->
+        <div class="countdown" id="countdown" hidden></div>
+
+        <!-- 촬영 플래시 -->
+        <div class="flash" id="flash"></div>
+
+        <!-- 진행 점 -->
+        <div class="pose-dots" id="poseDots"></div>
+
+        <!-- 하단 컨트롤 -->
+        <div class="camera-bottom">
+          <p class="camera-hint" id="cameraHint"></p>
+          <button class="shutter-btn" id="shutterBtn" aria-label="촬영 시작">
+            <span class="shutter-inner"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 4. 사진 확인 ═══════════ -->
+    <section class="screen" id="screen-review">
+      <h2 class="screen-title">촬영 결과 확인</h2>
+      <p class="screen-sub">사진이 잘 나왔는지 확인해주세요</p>
+
+      <div class="photo-grid" id="photoGrid"></div>
+
+      <div class="btn-row">
+        <button class="ghost-btn" id="retakeBtn">재촬영</button>
+        <button class="primary-btn" id="analyzeBtn">다음 단계</button>
+      </div>
+    </section>
+
+    <!-- ═══════════ 5. 로딩 ═══════════ -->
+    <section class="screen" id="screen-loading">
+      <div class="loading-wrap">
+        <div class="loading-orb">
+          <div class="orb-ring"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-core"></div>
+        </div>
+        <h2 class="loading-title">AI가 분석하고 있어요</h2>
+        <p class="loading-step" id="loadingStep">이미지를 스캔하는 중…</p>
+      </div>
+    </section>
+
+    <!-- ═══════════ 6. 결과 ═══════════ -->
+    <section class="screen" id="screen-result">
+      <div class="result-head">
+        <span class="result-badge" id="resultBadge">얼굴 분석 리포트</span>
+        <span class="demo-badge" id="demoBadge" hidden>데모 결과 · AI 미연결</span>
+      </div>
+
+      <div class="keyword-chips" id="keywordChips"></div>
+
+      <div class="result-card summary-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 첫인상 요약</h3>
+        <p id="resultSummary"></p>
+      </div>
+
+      <div class="result-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg> 전체 조화</h3>
+        <p id="resultOverall"></p>
+      </div>
+
+      <h3 class="detail-title">부위별 상세 분석</h3>
+      <div class="detail-list" id="detailList"></div>
+
+      <div class="result-card closing-card">
+        <p id="resultClosing"></p>
+      </div>
+
+      <div class="btn-row">
+        <button class="ghost-btn" id="homeBtn">처음으로</button>
+        <button class="primary-btn" id="againBtn">다시 분석하기</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/mock.js?v=5"></script>
+  <script type="module" src="js/analyzer.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+</body>
+</html>
