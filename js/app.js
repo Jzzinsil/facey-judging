@@ -14,32 +14,121 @@ const state = {
   age: null,
   height: null,
   weight: null,
-  photos: [], // {pose, dataUrl}
+  photos: [], // {poseKey, dataUrl}
+  lang: (() => {
+    try { return localStorage.getItem("facee_lang") === "en" ? "en" : "ko"; }
+    catch { return "ko"; }
+  })(),
 };
+
+/* ── i18n ──
+   L(ko, en): 현재 언어로 즉석 선택 | T(pair): {ko,en} 객체(또는 문자열) → 현재 언어
+   analyzer.js / mock.js 는 { ko, en } 쌍을 반환하고, 여기서 state.lang 으로 선택한다. */
+const L = (ko, en) => (state.lang === "en" ? en : ko);
+function T(v) {
+  if (v && typeof v === "object" && ("ko" in v || "en" in v)) return v[state.lang] ?? v.ko ?? v.en ?? "";
+  return v ?? "";
+}
+
+const I18N = {
+  ko: {
+    banner: '반드시 <strong>옷을 착용</strong>하고 사진을 찍어주세요. 노출 사진은 분석되지 않습니다.',
+    tagline: "AI가 찾아주는 당신의 매력 포인트",
+    face_h2: "얼평", face_desc: "얼굴의 매력 포인트를<br>정밀하게 분석해요",
+    body_h2: "몸평", body_desc: "전체 비율과 바디 라인의<br>강점을 찾아드려요",
+    cta: "시작하기 →",
+    landing_foot: "촬영된 사진은 분석에만 사용되며 저장되지 않습니다.",
+    info_sub: "정확한 분석을 위해 알려주세요",
+    label_gender: "성별", gender_f: "여성", gender_m: "남성",
+    label_age: "나이", ph_age: "예) 25",
+    optional_head: "선택 입력", optional_sub: "상세한 평가를 원하시면 입력해주세요",
+    label_height: "키 (cm)", ph_height: "예) 165",
+    label_weight: "몸무게 (kg)", ph_weight: "예) 55",
+    form_error: "성별과 나이를 입력해주세요.", start_btn: "시작하기",
+    review_title: "촬영 결과 확인", review_sub: "사진이 잘 나왔는지 확인해주세요",
+    retake_btn: "재촬영", analyze_btn: "다음 단계",
+    loading_title: "AI가 분석하고 있어요",
+    summary_h: "첫인상 요약", overall_h: "전체 조화", detail_title: "부위별 상세 분석",
+    home_btn: "처음으로", again_btn: "다시 분석하기",
+    // 동적 (data-i18n 아님)
+    infotitle_face: "얼평 · 기본 정보", infotitle_body: "몸평 · 기본 정보", infotitle_default: "기본 정보 입력",
+    cam_preparing: "카메라를 준비하고 있어요…",
+    cam_ready_face: "얼굴을 프레임에 맞춰주세요", cam_ready_body: "전신이 보이도록 서주세요",
+    cam_hint_face: "버튼을 누르면 3초 후 정면부터 자동 촬영이 시작돼요",
+    cam_hint_body: "버튼을 누르면 6초 후 정면부터 자동 촬영이 시작돼요",
+    cam_err_title: "카메라를 사용할 수 없어요",
+    cam_err_hint: "브라우저 카메라 권한을 허용해주세요. (HTTPS 또는 localhost에서만 동작합니다)",
+    badge_face: "얼굴 분석 리포트", badge_body: "바디 분석 리포트",
+    badge_local: "온디바이스 분석 · 실측 기반", badge_demo: "데모 결과 · 분석 미연결",
+    flag_prefix: "분석을 진행할 수 없어요.", flag_default: "옷을 착용한 상태로 다시 촬영해주세요.",
+  },
+  en: {
+    banner: 'Please stay <strong>fully clothed</strong> in your photos. Nude images are not analyzed.',
+    tagline: "Your best features, found by AI",
+    face_h2: "Face", face_desc: "A precise read on<br>your best facial features",
+    body_h2: "Body", body_desc: "Find the strengths in<br>your proportions and lines",
+    cta: "Start →",
+    landing_foot: "Your photos are used only for analysis and are never stored.",
+    info_sub: "Tell us a little to fine-tune your analysis",
+    label_gender: "Gender", gender_f: "Female", gender_m: "Male",
+    label_age: "Age", ph_age: "e.g. 25",
+    optional_head: "Optional", optional_sub: "Add these for a more detailed report",
+    label_height: "Height (cm)", ph_height: "e.g. 165",
+    label_weight: "Weight (kg)", ph_weight: "e.g. 55",
+    form_error: "Please enter your gender and age.", start_btn: "Start",
+    review_title: "Review your photos", review_sub: "Make sure your photos came out well",
+    retake_btn: "Retake", analyze_btn: "Next",
+    loading_title: "AI is analyzing",
+    summary_h: "First impression", overall_h: "Overall harmony", detail_title: "Feature-by-feature",
+    home_btn: "Home", again_btn: "Analyze again",
+    infotitle_face: "Face · Your info", infotitle_body: "Body · Your info", infotitle_default: "Your info",
+    cam_preparing: "Getting the camera ready…",
+    cam_ready_face: "Fit your face inside the frame", cam_ready_body: "Stand so your full body is visible",
+    cam_hint_face: "Tap the button — capture starts from the front after 3 seconds",
+    cam_hint_body: "Tap the button — capture starts from the front after 6 seconds",
+    cam_err_title: "The camera isn't available",
+    cam_err_hint: "Please allow camera access in your browser. (Works only on HTTPS or localhost.)",
+    badge_face: "Face analysis report", badge_body: "Body analysis report",
+    badge_local: "On-device analysis · measured", badge_demo: "Demo result · analysis offline",
+    flag_prefix: "We couldn't run the analysis.", flag_default: "Please retake your photo while fully clothed.",
+  },
+};
+
+function t(key) {
+  const dict = I18N[state.lang] || I18N.ko;
+  return dict[key] ?? I18N.ko[key] ?? "";
+}
+
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
+}
 
 const POSES = {
   face: [
-    { key: "front", label: "정면", hint: "얼굴을 프레임 중앙에 맞추고 정면을 바라봐 주세요", delay: 3 },
-    { key: "left", label: "좌측", hint: "고개를 왼쪽으로 살짝 돌려주세요", delay: 3 },
-    { key: "right", label: "우측", hint: "고개를 오른쪽으로 살짝 돌려주세요", delay: 3 },
-    { key: "up", label: "위", hint: "턱을 살짝 들어 위쪽을 바라봐 주세요", delay: 3 },
-    { key: "down", label: "아래", hint: "턱을 살짝 당겨 아래쪽을 바라봐 주세요", delay: 3 },
-    { key: "skin", label: "피부", hint: "볼이 화면에 가득 차도록 얼굴을 카메라에 가까이 대주세요", delay: 3 },
+    { key: "front", label: { ko: "정면", en: "Front" }, hint: { ko: "얼굴을 프레임 중앙에 맞추고 정면을 바라봐 주세요", en: "Center your face and look straight ahead" }, delay: 3 },
+    { key: "left", label: { ko: "좌측", en: "Left" }, hint: { ko: "고개를 왼쪽으로 살짝 돌려주세요", en: "Turn your head slightly to the left" }, delay: 3 },
+    { key: "right", label: { ko: "우측", en: "Right" }, hint: { ko: "고개를 오른쪽으로 살짝 돌려주세요", en: "Turn your head slightly to the right" }, delay: 3 },
+    { key: "up", label: { ko: "위", en: "Up" }, hint: { ko: "턱을 살짝 들어 위쪽을 바라봐 주세요", en: "Lift your chin slightly and look up" }, delay: 3 },
+    { key: "down", label: { ko: "아래", en: "Down" }, hint: { ko: "턱을 살짝 당겨 아래쪽을 바라봐 주세요", en: "Tuck your chin slightly and look down" }, delay: 3 },
+    { key: "skin", label: { ko: "피부", en: "Skin" }, hint: { ko: "볼이 화면에 가득 차도록 얼굴을 카메라에 가까이 대주세요", en: "Move in close so your cheek fills the screen" }, delay: 3 },
   ],
   body: [
-    { key: "front", label: "정면", hint: "전신이 프레임 안에 들어오도록 서주세요", delay: 6 },
-    { key: "left", label: "좌측", hint: "몸을 왼쪽으로 돌려 옆모습을 보여주세요", delay: 3 },
-    { key: "right", label: "우측", hint: "몸을 오른쪽으로 돌려 옆모습을 보여주세요", delay: 3 },
-    { key: "back", label: "뒷모습", hint: "뒤로 돌아 뒷모습을 보여주세요", delay: 3 },
+    { key: "front", label: { ko: "정면", en: "Front" }, hint: { ko: "전신이 프레임 안에 들어오도록 서주세요", en: "Stand so your full body fits in the frame" }, delay: 6 },
+    { key: "left", label: { ko: "좌측", en: "Left" }, hint: { ko: "몸을 왼쪽으로 돌려 옆모습을 보여주세요", en: "Turn to your left to show your side" }, delay: 3 },
+    { key: "right", label: { ko: "우측", en: "Right" }, hint: { ko: "몸을 오른쪽으로 돌려 옆모습을 보여주세요", en: "Turn to your right to show your side" }, delay: 3 },
+    { key: "back", label: { ko: "뒷모습", en: "Back" }, hint: { ko: "뒤로 돌아 뒷모습을 보여주세요", en: "Turn around to show your back" }, delay: 3 },
   ],
 };
 
 const LOADING_STEPS = [
-  "이미지를 스캔하는 중…",
-  "얼굴 및 신체 포인트를 추출하는 중…",
-  "비율과 조화를 계산하는 중…",
-  "매력 포인트를 정리하는 중…",
-  "리포트를 작성하는 중…",
+  { ko: "이미지를 스캔하는 중…", en: "Scanning your images…" },
+  { ko: "얼굴 및 신체 포인트를 추출하는 중…", en: "Extracting facial and body points…" },
+  { ko: "비율과 조화를 계산하는 중…", en: "Calculating proportions and harmony…" },
+  { ko: "매력 포인트를 정리하는 중…", en: "Pulling together your best features…" },
+  { ko: "리포트를 작성하는 중…", en: "Writing your report…" },
 ];
 
 const $ = (sel) => document.querySelector(sel);
@@ -52,11 +141,39 @@ function showScreen(id) {
   window.scrollTo(0, 0);
 }
 
+function setInfoTitle() {
+  $("#infoTitle").textContent =
+    state.mode === "face" ? t("infotitle_face") : state.mode === "body" ? t("infotitle_body") : t("infotitle_default");
+}
+
+/* ── 언어 토글 ── */
+function setLang(lang) {
+  state.lang = lang === "en" ? "en" : "ko";
+  try { localStorage.setItem("facee_lang", state.lang); } catch { /* 저장 불가 무시 */ }
+  applyI18n();
+  setInfoTitle();
+
+  // 현재 화면의 동적 콘텐츠 즉시 재적용
+  if ($("#screen-result").classList.contains("active") && lastResult) {
+    renderResult(lastResult, lastSource);
+  }
+  if ($("#screen-review").classList.contains("active")) renderReview();
+  if (loadingTimer) $("#loadingStep").textContent = T(LOADING_STEPS[loadingIdx]);
+  if ($("#screen-camera").classList.contains("active") && mediaStream && !capturing) setCameraIdleText();
+}
+
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => setLang(btn.dataset.lang));
+});
+
+applyI18n();
+setInfoTitle();
+
 /* ── 1. 랜딩 ── */
 document.querySelectorAll(".mode-card").forEach((card) => {
   card.addEventListener("click", () => {
     state.mode = card.dataset.mode;
-    $("#infoTitle").textContent = state.mode === "face" ? "얼평 · 기본 정보" : "몸평 · 기본 정보";
+    setInfoTitle();
     showScreen("screen-info");
   });
 });
@@ -101,6 +218,12 @@ let capturing = false;
 const video = $("#cameraVideo");
 const trackCanvas = $("#trackCanvas");
 
+function setCameraIdleText() {
+  const isBody = state.mode === "body";
+  $("#poseIndicator").textContent = isBody ? t("cam_ready_body") : t("cam_ready_face");
+  $("#cameraHint").textContent = isBody ? t("cam_hint_body") : t("cam_hint_face");
+}
+
 async function enterCamera() {
   showScreen("screen-camera");
   state.photos = [];
@@ -115,7 +238,7 @@ async function enterCamera() {
   frame.classList.add(isBody ? "body" : "face");
 
   renderPoseDots(-1);
-  $("#poseIndicator").textContent = "카메라를 준비하고 있어요…";
+  $("#poseIndicator").textContent = t("cam_preparing");
   $("#cameraHint").textContent = "";
   $("#shutterBtn").disabled = true;
 
@@ -126,8 +249,8 @@ async function enterCamera() {
     });
     video.srcObject = mediaStream;
   } catch (err) {
-    $("#poseIndicator").textContent = "카메라를 사용할 수 없어요";
-    $("#cameraHint").textContent = "브라우저 카메라 권한을 허용해주세요. (HTTPS 또는 localhost에서만 동작합니다)";
+    $("#poseIndicator").textContent = t("cam_err_title");
+    $("#cameraHint").textContent = t("cam_err_hint");
     return;
   }
 
@@ -136,12 +259,7 @@ async function enterCamera() {
   try { await video.play(); } catch { /* autoplay 가 재생 담당 */ }
 
   $("#scanBar").classList.add("scanning");
-  $("#poseIndicator").textContent = isBody
-    ? "전신이 보이도록 서주세요"
-    : "얼굴을 프레임에 맞춰주세요";
-  $("#cameraHint").textContent = isBody
-    ? "버튼을 누르면 6초 후 정면부터 자동 촬영이 시작돼요"
-    : "버튼을 누르면 3초 후 정면부터 자동 촬영이 시작돼요";
+  setCameraIdleText();
   $("#shutterBtn").disabled = false;
 
   startTracking();
@@ -240,8 +358,11 @@ $("#shutterBtn").addEventListener("click", async () => {
   for (let i = 0; i < poses.length; i++) {
     const pose = poses[i];
     renderPoseDots(i);
-    $("#poseIndicator").textContent = `${pose.label} 촬영 (${i + 1}/${poses.length})`;
-    $("#cameraHint").textContent = pose.hint;
+    $("#poseIndicator").textContent =
+      state.lang === "en"
+        ? `${T(pose.label)} (${i + 1}/${poses.length})`
+        : `${T(pose.label)} 촬영 (${i + 1}/${poses.length})`;
+    $("#cameraHint").textContent = T(pose.hint);
 
     for (let n = pose.delay; n >= 1; n--) {
       const cd = $("#countdown");
@@ -254,7 +375,7 @@ $("#shutterBtn").addEventListener("click", async () => {
     }
     $("#countdown").hidden = true;
 
-    capturePhoto(pose.label);
+    capturePhoto(pose.key);
     const flash = $("#flash");
     flash.classList.remove("on");
     void flash.offsetWidth;
@@ -269,7 +390,7 @@ $("#shutterBtn").addEventListener("click", async () => {
   showScreen("screen-review");
 });
 
-function capturePhoto(poseLabel) {
+function capturePhoto(poseKey) {
   const vw = video.videoWidth;
   const vh = video.videoHeight;
   if (!vw || !vh) return;
@@ -290,7 +411,13 @@ function capturePhoto(poseLabel) {
 
   ctx.drawImage(video, 0, 0, w, h);
 
-  state.photos.push({ pose: poseLabel, dataUrl: canvas.toDataURL("image/jpeg", 0.8) });
+  state.photos.push({ poseKey, dataUrl: canvas.toDataURL("image/jpeg", 0.8) });
+}
+
+/* poseKey → 표시용 라벨(현재 언어) */
+function poseLabel(poseKey) {
+  const pose = (POSES[state.mode] || []).find((p) => p.key === poseKey);
+  return pose ? T(pose.label) : "";
 }
 
 /* ── 4. 사진 확인 ── */
@@ -299,8 +426,8 @@ function renderReview() {
     .map(
       (p) => `
       <div class="photo-item">
-        <img src="${p.dataUrl}" alt="${p.pose} 촬영 사진" />
-        <span class="pose-label">${p.pose}</span>
+        <img src="${p.dataUrl}" alt="${escapeHtml(poseLabel(p.poseKey))}" />
+        <span class="pose-label">${escapeHtml(poseLabel(p.poseKey))}</span>
       </div>`
     )
     .join("");
@@ -311,13 +438,16 @@ $("#analyzeBtn").addEventListener("click", () => runEvaluation());
 
 /* ── 5~6. 분석 & 결과 ── */
 let loadingTimer = null;
+let loadingIdx = 0;
+let lastResult = null;
+let lastSource = null;
 
 function startLoadingSteps() {
-  let i = 0;
-  $("#loadingStep").textContent = LOADING_STEPS[0];
+  loadingIdx = 0;
+  $("#loadingStep").textContent = T(LOADING_STEPS[0]);
   loadingTimer = setInterval(() => {
-    i = (i + 1) % LOADING_STEPS.length;
-    $("#loadingStep").textContent = LOADING_STEPS[i];
+    loadingIdx = (loadingIdx + 1) % LOADING_STEPS.length;
+    $("#loadingStep").textContent = T(LOADING_STEPS[loadingIdx]);
   }, 1600);
 }
 
@@ -345,8 +475,9 @@ async function runEvaluation() {
         age: state.age,
         height: state.height,
         weight: state.weight,
+        lang: state.lang,
         images: state.photos.map((p) => ({
-          pose: p.pose,
+          pose: p.poseKey,
           media_type: "image/jpeg",
           data: p.dataUrl.split(",")[1],
         })),
@@ -370,10 +501,8 @@ async function runEvaluation() {
   stopLoadingSteps();
 
   if (result.flagged) {
-    alert(
-      "분석을 진행할 수 없어요.\n" +
-        (result.flag_reason || "옷을 착용한 상태로 다시 촬영해주세요.")
-    );
+    const reason = T(result.flag_reason) || t("flag_default");
+    alert(t("flag_prefix") + "\n" + reason);
     enterCamera();
     return;
   }
@@ -383,36 +512,39 @@ async function runEvaluation() {
 }
 
 function renderResult(r, source) {
-  $("#resultBadge").textContent = state.mode === "face" ? "얼굴 분석 리포트" : "바디 분석 리포트";
+  lastResult = r;
+  lastSource = source;
+
+  $("#resultBadge").textContent = state.mode === "face" ? t("badge_face") : t("badge_body");
   const badge = $("#demoBadge");
   if (source === "local") {
     badge.hidden = false;
-    badge.textContent = "온디바이스 분석 · 실측 기반";
+    badge.textContent = t("badge_local");
   } else if (source === "demo") {
     badge.hidden = false;
-    badge.textContent = "데모 결과 · 분석 미연결";
+    badge.textContent = t("badge_demo");
   } else {
     badge.hidden = true;
   }
 
   $("#keywordChips").innerHTML = (r.keywords || [])
-    .map((k) => `<span class="chip"># ${escapeHtml(k)}</span>`)
+    .map((k) => `<span class="chip"># ${escapeHtml(T(k))}</span>`)
     .join("");
 
-  $("#resultSummary").textContent = r.summary || "";
-  $("#resultOverall").textContent = r.overall || "";
+  $("#resultSummary").textContent = T(r.summary);
+  $("#resultOverall").textContent = T(r.overall);
 
   $("#detailList").innerHTML = (r.details || [])
     .map(
       (d) => `
       <div class="detail-item">
-        <span class="part">${escapeHtml(d.part)}</span>
-        <p class="eval">${escapeHtml(d.evaluation)}</p>
+        <span class="part">${escapeHtml(T(d.part))}</span>
+        <p class="eval">${escapeHtml(T(d.evaluation))}</p>
       </div>`
     )
     .join("");
 
-  $("#resultClosing").textContent = r.closing || "";
+  $("#resultClosing").textContent = T(r.closing);
 }
 
 function escapeHtml(s) {

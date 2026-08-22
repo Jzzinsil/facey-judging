@@ -48,8 +48,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  /* 가로모드/노치 대비: 상단·좌우 세이프에어리어 확보 */
-  padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  /* 가로모드/노치 대비: 상단·좌우 세이프에어리어 확보 (우측은 언어 토글 공간 확보) */
+  padding: env(safe-area-inset-top) max(74px, env(safe-area-inset-right)) 0 max(74px, env(safe-area-inset-left));
   background: var(--ink);
   color: #fff;
   font-size: 11px;
@@ -60,6 +60,32 @@ body {
 }
 .notice-banner svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.9; }
 .notice-banner strong { font-weight: 700; }
+
+/* ── 언어 토글 (배너 우측) ── */
+.lang-toggle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.lang-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.lang-btn + .lang-btn { border-left: 1px solid rgba(255, 255, 255, 0.4); }
+.lang-btn.active { color: var(--ink); background: #fff; }
+.lang-btn:not(.active):hover { color: #fff; }
 
 /* ── 스크린 공통 ── */
 #app { position: relative; z-index: 1; }

@@ -6,16 +6,16 @@
   <title>FACEE — AI 매력 분석</title>
   <meta name="description" content="AI가 당신의 매력 포인트를 찾아드립니다. 얼굴 · 바디 긍정 분석 서비스" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="css/style.css?v=6" />
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-4XRQJM54M2"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  <link rel="stylesheet" href="css/style.css?v=7" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4XRQJM54M2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
 
-  gtag('config', 'G-4XRQJM54M2');
-</script>
+    gtag('config', 'G-4XRQJM54M2');
+  </script>
 </head>
 <body>
 
@@ -24,7 +24,11 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
     </svg>
-    <span>반드시 <strong>옷을 착용</strong>하고 사진을 찍어주세요. 노출 사진은 분석되지 않습니다.</span>
+    <span data-i18n="banner">반드시 <strong>옷을 착용</strong>하고 사진을 찍어주세요. 노출 사진은 분석되지 않습니다.</span>
+    <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 언어">
+      <button type="button" class="lang-btn active" data-lang="ko">KO</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
   </div>
 
   <main id="app">
@@ -33,7 +37,7 @@
     <section class="screen active" id="screen-landing">
       <header class="brand">
         <h1 class="logo">FACEE</h1>
-        <p class="tagline">AI가 찾아주는 당신의 매력 포인트</p>
+        <p class="tagline" data-i18n="tagline">AI가 찾아주는 당신의 매력 포인트</p>
       </header>
 
       <div class="mode-cards">
@@ -42,9 +46,9 @@
           <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/><path d="M8 10h.01M16 10h.01"/><path d="M9 15c.9.8 1.9 1.2 3 1.2s2.1-.4 3-1.2"/>
           </svg>
-          <h2>얼평</h2>
-          <p>얼굴의 매력 포인트를<br>정밀하게 분석해요</p>
-          <span class="mode-cta">시작하기 →</span>
+          <h2 data-i18n="face_h2">얼평</h2>
+          <p data-i18n="face_desc">얼굴의 매력 포인트를<br>정밀하게 분석해요</p>
+          <span class="mode-cta" data-i18n="cta">시작하기 →</span>
         </button>
 
         <button class="mode-card" data-mode="body" aria-label="바디 평가 시작">
@@ -52,53 +56,53 @@
           <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="5" r="2.5"/><path d="M12 7.5v6"/><path d="M8 10.5c2.5 1.2 5.5 1.2 8 0"/><path d="M12 13.5 9.5 20M12 13.5l2.5 6.5"/>
           </svg>
-          <h2>몸평</h2>
-          <p>전체 비율과 바디 라인의<br>강점을 찾아드려요</p>
-          <span class="mode-cta">시작하기 →</span>
+          <h2 data-i18n="body_h2">몸평</h2>
+          <p data-i18n="body_desc">전체 비율과 바디 라인의<br>강점을 찾아드려요</p>
+          <span class="mode-cta" data-i18n="cta">시작하기 →</span>
         </button>
       </div>
 
-      <p class="landing-foot">촬영된 사진은 분석에만 사용되며 저장되지 않습니다.</p>
+      <p class="landing-foot" data-i18n="landing_foot">촬영된 사진은 분석에만 사용되며 저장되지 않습니다.</p>
     </section>
 
     <!-- ═══════════ 2. 정보 입력 ═══════════ -->
     <section class="screen" id="screen-info">
       <button class="back-btn" data-back="screen-landing" aria-label="뒤로 가기">←</button>
       <h2 class="screen-title" id="infoTitle">기본 정보 입력</h2>
-      <p class="screen-sub">정확한 분석을 위해 알려주세요</p>
+      <p class="screen-sub" data-i18n="info_sub">정확한 분석을 위해 알려주세요</p>
 
       <form id="infoForm" novalidate>
         <div class="field">
-          <label>성별 <em>*</em></label>
+          <label><span data-i18n="label_gender">성별</span> <em>*</em></label>
           <div class="segmented" role="radiogroup" aria-label="성별 선택">
-            <button type="button" class="seg-btn" data-gender="female">여성</button>
-            <button type="button" class="seg-btn" data-gender="male">남성</button>
+            <button type="button" class="seg-btn" data-gender="female" data-i18n="gender_f">여성</button>
+            <button type="button" class="seg-btn" data-gender="male" data-i18n="gender_m">남성</button>
           </div>
         </div>
 
         <div class="field">
-          <label for="ageInput">나이 <em>*</em></label>
-          <input type="number" id="ageInput" inputmode="numeric" min="10" max="100" placeholder="예) 25" required />
+          <label for="ageInput"><span data-i18n="label_age">나이</span> <em>*</em></label>
+          <input type="number" id="ageInput" inputmode="numeric" min="10" max="100" placeholder="예) 25" data-i18n-ph="ph_age" required />
         </div>
 
         <div class="field-optional-head">
-          <span>선택 입력</span>
-          <small>상세한 평가를 원하시면 입력해주세요</small>
+          <span data-i18n="optional_head">선택 입력</span>
+          <small data-i18n="optional_sub">상세한 평가를 원하시면 입력해주세요</small>
         </div>
 
         <div class="field-row">
           <div class="field">
-            <label for="heightInput">키 (cm)</label>
-            <input type="number" id="heightInput" inputmode="decimal" min="100" max="250" placeholder="예) 165" />
+            <label for="heightInput" data-i18n="label_height">키 (cm)</label>
+            <input type="number" id="heightInput" inputmode="decimal" min="100" max="250" placeholder="예) 165" data-i18n-ph="ph_height" />
           </div>
           <div class="field">
-            <label for="weightInput">몸무게 (kg)</label>
-            <input type="number" id="weightInput" inputmode="decimal" min="20" max="250" placeholder="예) 55" />
+            <label for="weightInput" data-i18n="label_weight">몸무게 (kg)</label>
+            <input type="number" id="weightInput" inputmode="decimal" min="20" max="250" placeholder="예) 55" data-i18n-ph="ph_weight" />
           </div>
         </div>
 
-        <p class="form-error" id="formError" hidden>성별과 나이를 입력해주세요.</p>
-        <button type="submit" class="primary-btn" id="startBtn">시작하기</button>
+        <p class="form-error" id="formError" hidden data-i18n="form_error">성별과 나이를 입력해주세요.</p>
+        <button type="submit" class="primary-btn" id="startBtn" data-i18n="start_btn">시작하기</button>
       </form>
     </section>
 
@@ -144,14 +148,14 @@
 
     <!-- ═══════════ 4. 사진 확인 ═══════════ -->
     <section class="screen" id="screen-review">
-      <h2 class="screen-title">촬영 결과 확인</h2>
-      <p class="screen-sub">사진이 잘 나왔는지 확인해주세요</p>
+      <h2 class="screen-title" data-i18n="review_title">촬영 결과 확인</h2>
+      <p class="screen-sub" data-i18n="review_sub">사진이 잘 나왔는지 확인해주세요</p>
 
       <div class="photo-grid" id="photoGrid"></div>
 
       <div class="btn-row">
-        <button class="ghost-btn" id="retakeBtn">재촬영</button>
-        <button class="primary-btn" id="analyzeBtn">다음 단계</button>
+        <button class="ghost-btn" id="retakeBtn" data-i18n="retake_btn">재촬영</button>
+        <button class="primary-btn" id="analyzeBtn" data-i18n="analyze_btn">다음 단계</button>
       </div>
     </section>
 
@@ -163,7 +167,7 @@
           <div class="orb-ring r2"></div>
           <div class="orb-core"></div>
         </div>
-        <h2 class="loading-title">AI가 분석하고 있어요</h2>
+        <h2 class="loading-title" data-i18n="loading_title">AI가 분석하고 있어요</h2>
         <p class="loading-step" id="loadingStep">이미지를 스캔하는 중…</p>
       </div>
     </section>
@@ -178,16 +182,16 @@
       <div class="keyword-chips" id="keywordChips"></div>
 
       <div class="result-card summary-card">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 첫인상 요약</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> <span data-i18n="summary_h">첫인상 요약</span></h3>
         <p id="resultSummary"></p>
       </div>
 
       <div class="result-card">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg> 전체 조화</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg> <span data-i18n="overall_h">전체 조화</span></h3>
         <p id="resultOverall"></p>
       </div>
 
-      <h3 class="detail-title">부위별 상세 분석</h3>
+      <h3 class="detail-title" data-i18n="detail_title">부위별 상세 분석</h3>
       <div class="detail-list" id="detailList"></div>
 
       <div class="result-card closing-card">
@@ -195,16 +199,16 @@
       </div>
 
       <div class="btn-row">
-        <button class="ghost-btn" id="homeBtn">처음으로</button>
-        <button class="primary-btn" id="againBtn">다시 분석하기</button>
+        <button class="ghost-btn" id="homeBtn" data-i18n="home_btn">처음으로</button>
+        <button class="primary-btn" id="againBtn" data-i18n="again_btn">다시 분석하기</button>
       </div>
     </section>
 
   </main>
 
-  <script src="js/mock.js?v=6"></script>
-  <script type="module" src="js/analyzer.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/mock.js?v=7"></script>
+  <script type="module" src="js/analyzer.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 
   <!-- Vercel Web Analytics (정적 사이트용 스크립트 방식) -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
