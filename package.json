@@ -6,5 +6,8 @@
   "description": "FACEY — AI 얼굴/바디 긍정 분석 서비스 (온디바이스 · 무료)",
   "scripts": {
     "dev": "python3 -m http.server 3000"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
   }
 }
