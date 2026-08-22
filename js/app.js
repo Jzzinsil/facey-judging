@@ -1,4 +1,4 @@
-/* ═══════════════ FACEY — main flow ═══════════════ */
+/* ═══════════════ FACEE — main flow ═══════════════ */
 
 /* 실제 보이는 뷰포트 높이를 --app-vh로 노출 (dvh 미지원 구형 iOS/삼성인터넷 폴백) */
 function setAppVH() {
@@ -107,7 +107,7 @@ async function enterCamera() {
   capturing = false;
 
   // 촬영하는 동안 분석 모델을 백그라운드에서 미리 다운로드
-  window.FACEY_ANALYZER?.preload(state.mode);
+  window.FACEE_ANALYZER?.preload(state.mode);
 
   const isBody = state.mode === "body";
   const frame = $("#guideFrame");
@@ -357,11 +357,11 @@ async function runEvaluation() {
   } catch {
     // 2순위: 온디바이스 실측 분석 (MediaPipe, 무료)
     try {
-      result = await window.FACEY_ANALYZER.analyze(state);
+      result = await window.FACEE_ANALYZER.analyze(state);
       source = "local";
     } catch {
       // 3순위: 데모 결과 (분석기 로드 실패 등)
-      result = window.FACEY_MOCK.generate(state);
+      result = window.FACEE_MOCK.generate(state);
       source = "demo";
     }
   }

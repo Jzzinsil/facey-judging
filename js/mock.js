@@ -2,7 +2,7 @@
    API 서버(/api/evaluate)가 없는 로컬 정적 서버 환경에서
    전체 플로우를 확인할 수 있도록 긍정 톤의 샘플 결과를 생성한다. */
 
-window.FACEY_MOCK = (function () {
+window.FACEE_MOCK = (function () {
   function pick(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
   }

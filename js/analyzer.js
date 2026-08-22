@@ -635,7 +635,7 @@ function bodyReport(m, { gender, height, weight }) {
 
 /* ─────────────── 공개 API ─────────────── */
 
-window.FACEY_ANALYZER = {
+window.FACEE_ANALYZER = {
   /** 모델을 미리 받아두기 (카메라/확인 화면에서 호출해 로딩 단축) */
   preload(mode) {
     if (!preloadPromise) preloadPromise = loadModels(mode).catch(() => (preloadPromise = null));
