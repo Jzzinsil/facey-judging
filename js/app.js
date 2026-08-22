@@ -8,6 +8,37 @@ setAppVH();
 window.addEventListener("resize", setAppVH);
 window.addEventListener("orientationchange", setAppVH);
 
+/* 배너 실측 → CSS 변수 갱신.
+   1) 언어 토글이 차지하는 실제 폭(우측 여백 포함)을 --banner-side에 양쪽 예약 →
+      가운데 경고 텍스트가 토글 밑으로 겹치지 않게 한다.
+   2) 텍스트 줄바꿈/번역/화면폭에 따라 달라지는 배너의 실제 높이를 --banner-h에 반영 →
+      .screen 패딩(padding-top)과 카메라 상단바(top)의 calc(var(--banner-h)+…) 오프셋이
+      항상 실제 배너 아래에 오도록 한다. */
+function setBannerH() {
+  const root = document.documentElement;
+  const banner = document.getElementById("noticeBanner");
+  const toggle = document.getElementById("langToggle");
+  if (!banner) return;
+
+  // 1) 토글 예약 폭: 배너 우측 끝 ~ 토글 좌측 끝 + 여유 14px (좌우 대칭 예약으로 텍스트 중앙 유지)
+  if (toggle) {
+    const bRect = banner.getBoundingClientRect();
+    const tRect = toggle.getBoundingClientRect();
+    const reserve = Math.ceil(bRect.right - tRect.left) + 14;
+    root.style.setProperty("--banner-side", Math.max(56, reserve) + "px");
+  }
+
+  // 2) 예약 폭 반영 후 실제 높이 측정 (reflow 유도)
+  root.style.setProperty("--banner-h", banner.offsetHeight + "px");
+}
+setBannerH();
+window.addEventListener("resize", setBannerH);
+window.addEventListener("orientationchange", setBannerH);
+// 웹폰트(Pretendard) 로드 후 텍스트 폭/줄바꿈이 바뀔 수 있으므로 재측정
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(setBannerH);
+// 헤드리스 검증 등에서 강제 재측정할 수 있도록 노출
+window.__setBannerH = setBannerH;
+
 const state = {
   mode: null, // 'face' | 'body'
   gender: null,
@@ -151,6 +182,7 @@ function setLang(lang) {
   state.lang = lang === "en" ? "en" : "ko";
   try { localStorage.setItem("facee_lang", state.lang); } catch { /* 저장 불가 무시 */ }
   applyI18n();
+  setBannerH(); // 배너 텍스트가 바뀌면 높이/토글 예약폭 재측정
   setInfoTitle();
 
   // 현재 화면의 동적 콘텐츠 즉시 재적용
@@ -167,6 +199,7 @@ document.querySelectorAll(".lang-btn").forEach((btn) => {
 });
 
 applyI18n();
+setBannerH();
 setInfoTitle();
 
 /* ── 1. 랜딩 ── */

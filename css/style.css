@@ -9,7 +9,9 @@
   --muted: #8a8781;      /* 보조 텍스트 (접근성 대비 확보) */
   --danger: #9a3b2e;     /* 절제된 벽돌색 (경고) */
   --radius: 0px;         /* 각진 코너 = 에디토리얼 */
-  --banner-h: 40px;
+  --banner-min: 40px;    /* 배너 최소 높이 (1줄 기준) */
+  --banner-h: 40px;      /* 배너 실측 높이 — JS가 setBannerH()로 갱신 (오프셋 계산 기준) */
+  --banner-side: 74px;   /* 배너 좌우 예약 폭 — 언어 토글 자리 확보, JS가 실측 갱신 */
   --serif: "Times New Roman", Times, Georgia, "Nanum Myeongjo", serif;
   --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
@@ -43,13 +45,15 @@ body {
   position: fixed;
   top: 0; left: 0; right: 0;
   height: auto;
-  min-height: var(--banner-h);
+  min-height: var(--banner-min);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  /* 가로모드/노치 대비: 상단·좌우 세이프에어리어 확보 (우측은 언어 토글 공간 확보) */
-  padding: env(safe-area-inset-top) max(74px, env(safe-area-inset-right)) 0 max(74px, env(safe-area-inset-left));
+  /* 가로모드/노치 대비: 상단·좌우 세이프에어리어 확보.
+     좌우 패딩은 언어 토글 폭(--banner-side, JS 실측)을 양쪽에 예약해
+     가운데 경고 텍스트가 토글 밑으로 파고들지 않도록 한다. */
+  padding: env(safe-area-inset-top) max(var(--banner-side), env(safe-area-inset-right)) 0 max(var(--banner-side), env(safe-area-inset-left));
   background: var(--ink);
   color: #fff;
   font-size: 11px;
@@ -79,7 +83,8 @@ body {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: 4px 8px;
+  line-height: 1;
+  padding: 9px 9px;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
